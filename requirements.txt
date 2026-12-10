@@ -1,0 +1,4 @@
+﻿ollama>=0.4.0
+groq>=0.11.0
+pypdf>=4.0.0
+streamlit>=1.38.0
