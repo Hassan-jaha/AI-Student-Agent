@@ -5,7 +5,7 @@ from tools import calculator, read_pdf
 from memory import init_db, save_message, load_history, clear_history, count_messages
 
 LOCAL_MODEL = "llama3.2:1b"
-CLOUD_MODEL = "llama-3.3-70b-versatile"
+CLOUD_MODELS = ["llama-3.3-70b-versatile", "openai/gpt-oss-20b", "qwen/qwen3-32b", "llama3-70b-8192"]
 
 SYSTEM_PROMPT = {
     "role": "system",
@@ -67,13 +67,22 @@ def stream_agent(user_input: str, new_pdf_path: str = None):
         full_reply = []
         if groq_client:
             # Mode Cloud (Streamlit Cloud / Groq API)
-            stream = groq_client.chat.completions.create(
-                model=CLOUD_MODEL,
-                messages=messages,
-                temperature=0.2,
-                max_tokens=450,
-                stream=True,
-            )
+            stream = None
+            last_err = None
+            for m in CLOUD_MODELS:
+                try:
+                    stream = groq_client.chat.completions.create(
+                        model=m,
+                        messages=messages,
+                        temperature=0.2,
+                        max_tokens=450,
+                        stream=True,
+                    )
+                    break
+                except Exception as e:
+                    last_err = e
+            if stream is None:
+                raise last_err
             for chunk in stream:
                 token = chunk.choices[0].delta.content or ""
                 if token:
@@ -97,3 +106,4 @@ def stream_agent(user_input: str, new_pdf_path: str = None):
         save_message("assistant", "".join(full_reply))
 
     return token_generator(), tool_info
+
