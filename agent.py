@@ -5,7 +5,7 @@ from tools import calculator, read_pdf
 from memory import init_db, save_message, load_history, clear_history, count_messages
 
 LOCAL_MODEL = "llama3.2:1b"
-CLOUD_MODEL = "llama-3.1-8b-instant"
+CLOUD_MODEL = "llama-3.3-70b-versatile"
 
 SYSTEM_PROMPT = {
     "role": "system",
